@@ -3,92 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Road to Citizenship: Canadian physical presence tracker</title>
-<meta name="description" content="Track your trips outside Canada and see the earliest date you can apply for Canadian citizenship. Your data stays in your browser.">
+<title>Road to Citizenship · Canadian physical presence tracker</title>
+<meta name="description" content="Log your trips outside Canada and see the earliest date you can sign your citizenship application. Everything stays on your device.">
+<meta name="theme-color" content="#F3EDE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1416" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1><span class="leaf" aria-hidden="true"></span>Road to Citizenship</h1>
-    <p class="privacy">Your dates and trips are saved only in this browser on this device. Nothing is sent anywhere. Download a backup now and then.</p>
+<div class="page">
+
+  <header class="mast">
+    <a class="mark" href="./">Road to <em>Citizenship</em></a>
+    <span class="label">Physical presence tracker · Canada</span>
   </header>
 
-  <div class="note" id="storageNote" hidden><b>This browser is not saving your data.</b> Private browsing or strict settings can block storage. Your entries will be lost when you close the page, so download a backup before leaving.</div>
+  <p class="aside" id="storageNote" hidden><span class="dot"></span>This browser is not keeping your entries, which can happen in private browsing. Download a backup before you close the page.</p>
 
-  <section class="hero" id="hero" aria-live="polite">
-    <div class="big"><span class="n" id="daysLeft">—</span><span class="unit" id="unit">days to go</span></div>
-    <div class="elig" id="eligLine">Add your permanent residence date below to start.</div>
-    <div>
-      <div class="bar" role="img" id="barWrap" aria-label="Progress toward 1,095 days"><span class="b-tr" id="bTr" style="width:0"></span><span class="b-pr" id="bPr" style="width:0"></span></div>
-      <div class="legend">
-        <span><i class="sw-tr"></i>Pre-PR credit <span class="num" id="lTr">0</span></span>
-        <span><i class="sw-pr"></i>PR days <span class="num" id="lPr">0</span></span>
-        <span><span class="num" id="lTot">0</span> / <span class="num">1,095</span></span>
-      </div>
+  <section class="lead" aria-live="polite">
+    <p class="label" id="kicker">Start here</p>
+    <h1 class="display" id="headline">When can you <em>apply?</em></h1>
+    <p class="sub"><span class="dot"></span><span id="subText">Add the date you became a permanent resident.</span></p>
+
+    <div class="track" id="track" role="img" aria-label="0 of 1,095 days counted">
+      <span class="seg-tr" id="bTr"></span><span class="seg-pr" id="bPr"></span>
     </div>
+    <div class="track-scale label"><span>0</span><span><span id="lTot">0</span> of 1,095</span></div>
+
+    <div class="figures">
+      <div class="figure"><span class="label">Counted</span><span class="num" id="sTot">—</span><span class="cap">days toward 1,095</span></div>
+      <div class="figure"><span class="label"><i class="key key-pr"></i>PR days</span><span class="num" id="sPrd">—</span><span class="cap">one day each</span></div>
+      <div class="figure"><span class="label"><i class="key key-tr"></i>Pre-PR credit</span><span class="num" id="sTr">—</span><span class="cap" id="sTrSub">half days, up to 365</span></div>
+      <div class="figure"><span class="label">Outside Canada</span><span class="num" id="sAbs">—</span><span class="cap">days in your 5-year window</span></div>
+    </div>
+
+    <p class="aside" id="awayNote" hidden><span class="dot"></span>One trip has no return date. The date above assumes you are back tomorrow.</p>
+    <p class="aside" id="preNote" hidden><span class="dot"></span>No trips before PR are logged yet, so your pre-PR credit assumes you never left. Add them for an exact count.</p>
   </section>
 
-  <div class="stats">
-    <div class="stat"><span class="label">Counted today</span><span class="v" id="sTot">—</span><span class="s">of 1,095 needed</span></div>
-    <div class="stat"><span class="label">Pre-PR credit</span><span class="v" id="sTr">—</span><span class="s" id="sTrSub">half days, max 365</span></div>
-    <div class="stat"><span class="label">Days outside Canada</span><span class="v" id="sAbs">—</span><span class="s">in your current 5-year window</span></div>
-  </div>
-
-  <div class="note" id="awayNote" hidden><b>You have a trip with no return date.</b> The countdown assumes you come back tomorrow. Add the return date once you are back.</div>
-  <div class="note" id="preNote" hidden><b>No trips before PR entered yet.</b> Until you add them, the pre-PR credit assumes you were in Canada every day since you first arrived with status.</div>
-
-  <details class="settings card" id="settingsBox">
-    <summary>Your status dates</summary>
-    <form id="setForm" novalidate>
-      <div class="field"><label for="sPr">Date you became a permanent resident</label><input type="date" id="sPr" required>
-        <span class="hint">The date on your Confirmation of Permanent Residence (COPR) or PR card.</span></div>
-      <label class="check"><input type="checkbox" id="sHasTr"> I lived in Canada with temporary status before becoming a PR</label>
+  <section class="sec" id="statusSec">
+    <div class="sec-head">
+      <span class="label">01</span><h2>Status</h2>
+      <button type="button" class="text-btn" id="editStatus" hidden>Edit</button>
+    </div>
+    <p class="summary" id="statusSummary" hidden></p>
+    <form id="setForm" class="form" novalidate>
+      <div class="field"><label for="sPr">Became a permanent resident</label><input type="date" id="sPr" required>
+        <span class="hint">The date on your Confirmation of Permanent Residence.</span></div>
+      <label class="check"><input type="checkbox" id="sHasTr"><span>I lived in Canada with temporary status before that</span></label>
       <div class="field" id="trField" hidden><label for="sStart">First day in Canada with that status</label><input type="date" id="sStart">
         <span class="hint">As a visitor, student, worker or protected person. Time between a refugee claim and a positive decision does not count.</span></div>
-      <div class="err" id="sErr" hidden></div>
-      <div class="formbtns"><button type="submit" class="primary">Save dates</button></div>
+      <p class="err" id="sErr" hidden></p>
+      <div class="form-actions"><button type="button" class="text-btn" id="cancelStatus" hidden>Cancel</button><button type="submit" class="btn">Save</button></div>
     </form>
-  </details>
-
-  <section class="trips">
-    <div class="head">
-      <h2>Travel log</h2>
-      <div class="actions"><button type="button" class="primary" id="addBtn">Add trip</button></div>
-    </div>
-
-    <form class="card tripform" id="tripForm" hidden novalidate>
-      <div class="field"><label for="fDepart">Left Canada</label><input type="date" id="fDepart" required></div>
-      <div class="field"><label for="fReturn">Returned to Canada</label><input type="date" id="fReturn"><span class="hint">Leave empty if you are still away.</span></div>
-      <div class="field full"><label for="fDest">Destination</label><input type="text" id="fDest" placeholder="City, country"></div>
-      <div class="field"><label for="fFlightOut">Outbound flight</label><input type="text" id="fFlightOut" placeholder="e.g. AC 870"></div>
-      <div class="field"><label for="fFlightBack">Return flight</label><input type="text" id="fFlightBack" placeholder="e.g. AC 871"></div>
-      <div class="field full"><label for="fReason">Reason</label>
-        <select id="fReason"><option value="">Choose a reason</option><option>Vacation</option><option>Visiting family</option><option>Business</option><option>Studies</option><option>Medical</option><option>Other</option></select></div>
-      <div class="field full"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Optional"></textarea></div>
-      <div class="err full" id="fErr" hidden></div>
-      <div class="formbtns full"><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary" id="saveBtn">Save trip</button></div>
-    </form>
-
-    <div class="log" id="log"></div>
   </section>
 
-  <section class="card data">
-    <h2>Your data</h2>
-    <div class="datagrid">
-      <div><h3>For your application</h3><p>A spreadsheet of every trip, with dates, destinations and days away.</p><button type="button" id="exportCsv">Download trips (CSV)</button></div>
-      <div><h3>Backup</h3><p>Save everything to a file, then restore it here or on another device.</p>
-        <div class="actions"><button type="button" id="exportJson">Download backup</button><button type="button" id="importBtn">Restore or import</button></div></div>
-      <div><h3>Coming from a spreadsheet?</h3><p>Fill in the template with dates as YYYY-MM-DD, save it as CSV, then use “Restore or import”.</p><button type="button" id="templateBtn">Download template</button></div>
+  <section class="sec">
+    <div class="sec-head">
+      <span class="label">02</span><h2>Travel log</h2>
+      <button type="button" class="btn" id="addBtn">Add a trip</button>
+    </div>
+
+    <form class="form form-grid" id="tripForm" hidden novalidate>
+      <div class="field"><label for="fDepart">Left Canada</label><input type="date" id="fDepart" required></div>
+      <div class="field"><label for="fReturn">Returned</label><input type="date" id="fReturn"><span class="hint">Leave empty while you are away.</span></div>
+      <div class="field wide"><label for="fDest">Destination</label><input type="text" id="fDest" placeholder="City, country" autocomplete="off"></div>
+      <div class="field"><label for="fFlightOut">Flight out</label><input type="text" id="fFlightOut" placeholder="AC 870" autocomplete="off"></div>
+      <div class="field"><label for="fFlightBack">Flight back</label><input type="text" id="fFlightBack" placeholder="AC 871" autocomplete="off"></div>
+      <div class="field wide"><label for="fReason">Reason</label>
+        <select id="fReason"><option value="">Choose</option><option>Vacation</option><option>Visiting family</option><option>Business</option><option>Studies</option><option>Medical</option><option>Other</option></select></div>
+      <div class="field wide"><label for="fNotes">Notes</label><textarea id="fNotes" rows="2" placeholder="Optional"></textarea></div>
+      <p class="err wide" id="fErr" hidden></p>
+      <div class="form-actions wide"><button type="button" class="text-btn" id="cancelBtn">Cancel</button><button type="submit" class="btn" id="saveBtn">Save trip</button></div>
+    </form>
+
+    <ol class="log" id="log"></ol>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span class="label">03</span><h2>Records</h2></div>
+    <div class="records">
+      <div class="record">
+        <h3>For your application</h3>
+        <p>Every trip with dates, destination and days away, as a spreadsheet.</p>
+        <button type="button" class="text-btn arrow" id="exportCsv">Download trips</button>
+      </div>
+      <div class="record">
+        <h3>Backup</h3>
+        <p>Save everything to one file. Restore it here or on another device.</p>
+        <button type="button" class="text-btn arrow" id="exportJson">Download backup</button>
+        <button type="button" class="text-btn arrow" id="importBtn">Restore or import</button>
+      </div>
+      <div class="record">
+        <h3>From a spreadsheet</h3>
+        <p>Fill in the template with dates as YYYY-MM-DD, save as CSV, then import it.</p>
+        <button type="button" class="text-btn arrow" id="templateBtn">Download template</button>
+      </div>
     </div>
     <input type="file" id="fileIn" accept=".json,.csv,application/json,text/csv" hidden>
-    <div class="clear"><button type="button" class="link danger" id="clearBtn">Delete all my data</button></div>
-    <div class="confirm" id="clearConfirm" hidden><span>Delete your dates and all trips from this browser? This cannot be undone.</span><button type="button" class="primary" id="clearYes">Delete everything</button><button type="button" id="clearNo">Keep</button></div>
+    <div class="danger-zone">
+      <button type="button" class="text-btn danger" id="clearBtn">Delete all my data</button>
+      <span class="confirm" id="clearConfirm" hidden>Remove your dates and every trip from this browser?
+        <button type="button" class="text-btn danger" id="clearYes">Delete everything</button>
+        <button type="button" class="text-btn" id="clearNo">Keep</button></span>
+    </div>
   </section>
 
   <footer class="foot">
-    <p>Counting follows the rules for applications received on or after October 11, 2017: 1,095 days in Canada during the 5 years before the day you sign; each day as a permanent resident counts as one day; each day in Canada with temporary resident or protected person status before PR counts as half a day, up to 365 days; the days you leave and return count as days in Canada. The countdown assumes you stay in Canada apart from the trips logged here.</p>
-    <p>This tool does not cover every case, such as time on probation, parole or in prison, or periods without valid status. It is not legal advice. Before applying, check your result with <a href="https://eservices.cic.gc.ca/rescalc/" rel="noopener">IRCC’s official physical presence calculator</a> and aim for a few extra days of margin.</p>
+    <div class="foot-rule label"><span>On your device</span><span>No account</span><span>Not legal advice</span></div>
+    <p>Counting follows the rules for applications received on or after 11 October 2017: 1,095 days in Canada in the five years before the day you sign. Each day as a permanent resident counts as one day. Each day in Canada with temporary resident or protected person status before PR counts as half a day, up to 365. The days you leave and return count as days in Canada.</p>
+    <p>Not covered: time on probation, on parole or in prison, and periods without valid status. Check your result with <a href="https://eservices.cic.gc.ca/rescalc/" rel="noopener">IRCC’s physical presence calculator</a> before you apply, and leave a few days of margin.</p>
   </footer>
 </div>
 <script src="calc.js"></script>

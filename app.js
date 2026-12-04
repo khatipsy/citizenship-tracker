@@ -1,7 +1,7 @@
 // Page logic for the tracker. All data lives in this browser's localStorage under one key.
 // The counting rules are in calc.js (window.CitizenshipCalc).
 (function () {
-  const { compute, absentDays, toN, toS, isDate, NEEDED } = window.CitizenshipCalc;
+  const { compute, absentDays, toN, isDate, NEEDED } = window.CitizenshipCalc;
   const KEY = 'citizenship-tracker:v1';
   const DAY = 86400000;
 
@@ -29,92 +29,86 @@
   // ---------- Helpers ----------
   const $ = id => document.getElementById(id);
   const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const fmtDate = s => new Date(toN(s) * DAY).toLocaleDateString('en-CA', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
-  const fmtShort = s => new Date(toN(s) * DAY).toLocaleDateString('en-CA', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
+  const dateParts = s => { const d = new Date(toN(s) * DAY); return { day: d.getUTCDate(), month: d.toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long' }), monthShort: d.toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short' }), year: d.getUTCFullYear() }; };
+  const fmtLong = s => { const p = dateParts(s); return p.day + ' ' + p.month + ' ' + p.year; };
+  const fmtShort = s => { const p = dateParts(s); return p.day + ' ' + p.monthShort + ' ' + p.year; };
   const nf = n => Math.floor(n).toLocaleString('en-CA');
+  const plural = (n, one, many) => nf(n) + ' ' + (Math.floor(n) === 1 ? one : many);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  function toast(msg) { const t = el('div', 'toast', msg); t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+  function toast(msg) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = el('div', 'toast', msg); t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
   function download(name, text, type) {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = el('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // ---------- Rendering ----------
-  let editingId = null, confirmId = null;
+  // ---------- Lead ----------
+  function setHeadline(main, italic) {
+    const h = $('headline'); h.textContent = main ? main + ' ' : '';
+    if (italic) h.appendChild(el('em', null, italic));
+  }
 
   function render() {
     const s = state.settings;
     $('awayNote').hidden = !state.trips.some(t => !t.ret);
+    renderStatus();
     if (!s) {
-      $('daysLeft').textContent = '—'; $('eligLine').textContent = 'Add your permanent residence date below to start.';
-      ['sTot', 'sTr', 'sAbs'].forEach(id => $(id).textContent = '—');
-      $('preNote').hidden = true; $('settingsBox').open = true;
+      $('kicker').textContent = 'Start here';
+      setHeadline('When can you', 'apply?');
+      $('subText').textContent = 'Add the date you became a permanent resident.';
+      ['sTot', 'sPrd', 'sTr', 'sAbs'].forEach(id => $(id).textContent = '—');
+      $('bTr').style.width = '0'; $('bPr').style.width = '0'; $('lTot').textContent = '0';
+      $('preNote').hidden = true;
       renderLog(); return;
     }
     const r = compute(s, state.trips, todayStr()), n = r.now;
-    const hero = $('hero');
     if (r.daysLeft === 0) {
-      hero.classList.add('done'); $('daysLeft').textContent = '0'; $('unit').textContent = 'days to go';
-      $('eligLine').textContent = ''; $('eligLine').append(el('strong', null, 'You meet the physical presence requirement today.'), ' Check with IRCC’s calculator before you sign.');
+      $('kicker').textContent = 'Physical presence';
+      setHeadline('You can sign', 'today.');
+      $('subText').textContent = 'Confirm with IRCC’s calculator before you submit.';
     } else if (r.daysLeft != null) {
-      hero.classList.remove('done'); $('daysLeft').textContent = r.daysLeft.toLocaleString('en-CA'); $('unit').textContent = r.daysLeft === 1 ? 'day to go' : 'days to go';
-      $('eligLine').textContent = 'Earliest date to sign your application: '; $('eligLine').append(el('strong', null, fmtDate(r.eligibleStr)));
+      const p = dateParts(r.eligibleStr);
+      $('kicker').textContent = 'Earliest date to sign';
+      setHeadline(p.day + ' ' + p.month, String(p.year));
+      $('subText').textContent = plural(r.daysLeft, 'day', 'days') + ' from today';
     } else {
-      $('daysLeft').textContent = '—'; $('eligLine').textContent = 'Check your status dates below.';
+      $('kicker').textContent = 'Check your dates';
+      setHeadline('', 'Not yet in reach.');
+      $('subText').textContent = 'Review your status dates and trips.';
     }
     const pT = Math.min(100, n.trCredit / NEEDED * 100), pP = Math.min(100 - pT, n.prDays / NEEDED * 100);
     $('bTr').style.width = pT + '%'; $('bPr').style.width = pP + '%';
-    $('barWrap').setAttribute('aria-label', nf(n.total) + ' of 1,095 days counted');
-    $('lTr').textContent = nf(n.trCredit); $('lPr').textContent = nf(n.prDays); $('lTot').textContent = nf(n.total);
-    $('sTot').textContent = nf(n.total); $('sTr').textContent = r.hasTR ? nf(n.trCredit) : '0';
-    $('sTrSub').textContent = r.hasTR ? nf(n.trDays) + ' days in Canada × ½, max 365' : 'no time before PR entered';
+    $('track').setAttribute('aria-label', nf(n.total) + ' of 1,095 days counted');
+    $('lTot').textContent = nf(Math.min(n.total, 99999));
+    $('sTot').textContent = nf(n.total);
+    $('sPrd').textContent = nf(n.prDays);
+    $('sTr').textContent = r.hasTR ? nf(n.trCredit) : '0';
+    $('sTrSub').textContent = r.hasTR ? nf(n.trDays) + ' days at half, up to 365' : 'none entered';
     $('sAbs').textContent = nf(n.absentIn);
     $('preNote').hidden = !r.hasTR || state.trips.some(t => t.depart < s.prDate);
     renderLog();
   }
 
-  function renderLog() {
-    const log = $('log'); log.textContent = '';
-    if (!state.trips.length) { log.appendChild(el('div', 'empty', 'No trips logged yet. Use “Add trip” for each time you left Canada, or import them from a spreadsheet below.')); return; }
-    const prDate = state.settings && state.settings.prDate;
-    const sorted = [...state.trips].sort((a, b) => b.depart.localeCompare(a.depart));
-    for (const t of sorted) {
-      const row = el('div', 'trip');
-      const d = el('div', 'dates');
-      d.append(el('div', null, '↗ ' + fmtShort(t.depart)), el('div', null, '↘ ' + (t.ret ? fmtShort(t.ret) : 'not back yet')));
-      const mid = el('div', 'mid');
-      const w = el('div', 'where');
-      if (t.destination) w.textContent = t.destination; else w.appendChild(el('span', 'missing', 'Destination not entered'));
-      const meta = el('div', 'meta');
-      meta.appendChild(el('span', 'pill away', t.ret ? absentDays(t) + (absentDays(t) === 1 ? ' day away' : ' days away') : 'away'));
-      if (prDate) { const isPR = t.depart >= prDate; meta.appendChild(el('span', 'pill' + (isPR ? ' pr' : ''), isPR ? 'PR' : 'PRE-PR')); }
-      const fl = [t.flightOut, t.flightBack].filter(Boolean).join(' · ');
-      if (fl) meta.appendChild(el('span', 'num', fl));
-      if (t.reason) meta.appendChild(el('span', null, t.reason));
-      mid.append(w, meta);
-      if (t.notes) mid.appendChild(el('div', 'tnotes', t.notes));
-      const btns = el('div', 'rowbtns');
-      const e = el('button', 'link', 'Edit'); e.type = 'button'; e.onclick = () => openForm(t);
-      const x = el('button', 'link danger', 'Delete'); x.type = 'button'; x.onclick = () => { confirmId = t.id; renderLog(); };
-      btns.append(e, x);
-      row.append(d, mid, btns);
-      if (confirmId === t.id) {
-        const c = el('div', 'confirm'); c.appendChild(el('span', null, 'Delete this trip?'));
-        const y = el('button', 'primary', 'Delete trip'); y.type = 'button'; y.onclick = () => { state.trips = state.trips.filter(z => z.id !== t.id); confirmId = null; save(); render(); toast('Trip deleted'); };
-        const no = el('button', null, 'Keep'); no.type = 'button'; no.onclick = () => { confirmId = null; renderLog(); };
-        c.append(y, no); row.appendChild(c);
-      }
-      log.appendChild(row);
+  // ---------- Status ----------
+  let editingStatus = false;
+  function renderStatus() {
+    const s = state.settings, showForm = !s || editingStatus;
+    $('setForm').hidden = !showForm;
+    $('statusSummary').hidden = showForm;
+    $('editStatus').hidden = showForm;
+    $('cancelStatus').hidden = !s;
+    if (s) {
+      const p = $('statusSummary'); p.textContent = 'Permanent resident since ' + fmtLong(s.prDate) + '. ';
+      p.appendChild(el('em', null, s.trStart ? 'In Canada with temporary status from ' + fmtLong(s.trStart) + '.' : 'No time in Canada before PR.'));
     }
   }
-
-  // ---------- Status dates ----------
   function fillSettings() {
     const s = state.settings || {};
     $('sPr').value = s.prDate || ''; $('sStart').value = s.trStart || '';
-    $('sHasTr').checked = !!s.trStart; $('trField').hidden = !s.trStart;
+    $('sHasTr').checked = !!s.trStart; $('trField').hidden = !s.trStart; $('sErr').hidden = true;
   }
+  $('editStatus').onclick = () => { editingStatus = true; fillSettings(); renderStatus(); $('sPr').focus(); };
+  $('cancelStatus').onclick = () => { editingStatus = false; fillSettings(); renderStatus(); };
   $('sHasTr').onchange = () => { $('trField').hidden = !$('sHasTr').checked; };
   $('setForm').addEventListener('submit', e => {
     e.preventDefault(); const err = $('sErr'); err.hidden = true;
@@ -122,18 +116,62 @@
     const fail = m => { err.textContent = m; err.hidden = false; };
     if (!isDate(prDate)) return fail('Enter the date you became a permanent resident.');
     if (prDate > todayStr()) return fail('The PR date cannot be in the future.');
-    if (hasTr && !isDate(trStart)) return fail('Enter the first day you were in Canada with temporary status, or untick the box.');
-    if (hasTr && trStart >= prDate) return fail('That date must be before your PR date.');
+    if (hasTr && !isDate(trStart)) return fail('Enter your first day in Canada with temporary status, or untick the box.');
+    if (hasTr && trStart >= prDate) return fail('That date must come before your PR date.');
     state.settings = hasTr ? { prDate, trStart } : { prDate };
-    save(); render(); $('settingsBox').open = false; toast('Dates saved');
+    editingStatus = false; save(); render(); toast('Dates saved');
   });
 
-  // ---------- Trips ----------
+  // ---------- Travel log ----------
+  let editingId = null, confirmId = null;
+
+  function renderLog() {
+    const log = $('log'); log.textContent = '';
+    if (!state.trips.length) { log.appendChild(el('li', 'empty', 'No trips yet. Add each time you left Canada, or import a spreadsheet below.')); return; }
+    const prDate = state.settings && state.settings.prDate;
+    const sorted = [...state.trips].sort((a, b) => b.depart.localeCompare(a.depart));
+    for (const t of sorted) {
+      const row = el('li', 'trip');
+      const when = el('div', 'when');
+      when.append(el('div', null, fmtShort(t.depart).toUpperCase()), el('div', null, '→ ' + (t.ret ? fmtShort(t.ret).toUpperCase() : 'STILL AWAY')));
+
+      const mid = el('div');
+      const w = el('div', 'where');
+      if (t.destination) w.textContent = t.destination; else w.appendChild(el('span', 'missing', 'Destination not entered'));
+      const metaBits = [];
+      if (prDate) metaBits.push(t.depart >= prDate ? 'As PR' : 'Before PR');
+      if (t.reason) metaBits.push(t.reason);
+      const fl = [t.flightOut, t.flightBack].filter(Boolean).join(' / ');
+      if (fl) metaBits.push(fl);
+      mid.append(w, el('div', 'meta label', metaBits.join(' · ')));
+      if (t.notes) mid.appendChild(el('div', 'tnotes', t.notes));
+
+      const away = el('div', 'away');
+      const days = t.ret ? absentDays(t) : null;
+      away.append(el('span', 'num', days == null ? '…' : nf(days)), el('span', 'label', days === 1 ? 'day away' : 'days away'));
+
+      const acts = el('div', 'acts');
+      const e = el('button', 'text-btn', 'Edit'); e.type = 'button'; e.onclick = () => openForm(t);
+      const x = el('button', 'text-btn danger', 'Delete'); x.type = 'button'; x.onclick = () => { confirmId = t.id; renderLog(); };
+      acts.append(e, x);
+
+      row.append(when, mid, away, acts);
+      if (confirmId === t.id) {
+        const c = el('div', 'confirm'); c.appendChild(el('span', null, 'Delete this trip?'));
+        const y = el('button', 'text-btn danger', 'Delete'); y.type = 'button'; y.onclick = () => { state.trips = state.trips.filter(z => z.id !== t.id); confirmId = null; save(); render(); toast('Trip deleted'); };
+        const no = el('button', 'text-btn', 'Keep'); no.type = 'button'; no.onclick = () => { confirmId = null; renderLog(); };
+        c.append(y, no); row.appendChild(c);
+      }
+      log.appendChild(row);
+    }
+  }
+
   function openForm(t) {
     editingId = t ? t.id : null; $('tripForm').hidden = false; $('fErr').hidden = true;
     $('fDepart').value = t?.depart || ''; $('fReturn').value = t?.ret || ''; $('fDest').value = t?.destination || '';
     $('fFlightOut').value = t?.flightOut || ''; $('fFlightBack').value = t?.flightBack || ''; $('fReason').value = t?.reason || ''; $('fNotes').value = t?.notes || '';
-    $('saveBtn').textContent = t ? 'Save changes' : 'Save trip'; $('fDepart').focus(); $('tripForm').scrollIntoView({ block: 'nearest' });
+    $('saveBtn').textContent = t ? 'Save changes' : 'Save trip';
+    $('tripForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('fDepart').focus({ preventScroll: true });
   }
   const closeForm = () => { $('tripForm').hidden = true; editingId = null; };
   $('addBtn').onclick = () => openForm(null);
@@ -144,10 +182,11 @@
     const fail = m => { err.textContent = m; err.hidden = false; };
     if (!isDate(t.depart)) return fail('Enter the date you left Canada.');
     if (t.ret && t.ret < t.depart) return fail('The return date is before the departure date.');
-    if (t.depart > todayStr()) return fail('Log trips once you have left. Future trips are not counted yet.');
-    if (editingId) { t.id = editingId; state.trips = state.trips.map(z => z.id === editingId ? t : z); }
+    if (t.depart > todayStr()) return fail('Log a trip once you have left. Future trips are not counted.');
+    const wasEditing = !!editingId;
+    if (wasEditing) { t.id = editingId; state.trips = state.trips.map(z => z.id === editingId ? t : z); }
     else { t.id = newId(); state.trips.push(t); }
-    const wasEditing = !!editingId; closeForm(); save(); render(); toast(wasEditing ? 'Trip updated' : 'Trip saved');
+    closeForm(); save(); render(); toast(wasEditing ? 'Trip updated' : 'Trip saved');
   });
 
   // ---------- Export ----------
@@ -155,7 +194,7 @@
   function csvCell(v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   const toCsv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   $('exportCsv').onclick = () => {
-    if (!state.trips.length) return toast('No trips to export yet');
+    if (!state.trips.length) return toast('No trips to download yet');
     const pr = state.settings && state.settings.prDate;
     const rows = [CSV_HEAD];
     [...state.trips].sort((a, b) => a.depart.localeCompare(b.depart)).forEach(t => rows.push([t.depart, t.ret || '', t.ret ? absentDays(t) : '', t.destination, t.reason, t.flightOut, t.flightBack, pr ? (t.depart >= pr ? 'Permanent resident' : 'Temporary resident') : '', t.notes]));
@@ -223,23 +262,23 @@
         const trips = b.trips.filter(t => t && isDate(t.depart)).map(t => ({ depart: t.depart, ret: isDate(t.ret) ? t.ret : '', destination: t.destination || '', reason: t.reason || '', flightOut: t.flightOut || '', flightBack: t.flightBack || '', notes: t.notes || '' }));
         if (b.settings && isDate(b.settings.prDate)) state.settings = isDate(b.settings.trStart) ? { prDate: b.settings.prDate, trStart: b.settings.trStart } : { prDate: b.settings.prDate };
         const added = addTrips(trips);
-        save(); fillSettings(); render(); toast('Backup restored: ' + added + (added === 1 ? ' trip' : ' trips') + ' added');
+        editingStatus = false; save(); fillSettings(); render(); toast('Backup restored, ' + plural(added, 'trip', 'trips') + ' added');
       } else {
         const { trips, skipped } = tripsFromCsv(text);
         const added = addTrips(trips);
         save(); render();
-        toast(added + (added === 1 ? ' trip' : ' trips') + ' imported' + (skipped ? ', ' + skipped + (skipped === 1 ? ' row' : ' rows') + ' skipped (dates must be YYYY-MM-DD)' : ''));
+        toast(plural(added, 'trip', 'trips') + ' imported' + (skipped ? ', ' + plural(skipped, 'row', 'rows') + ' skipped (use YYYY-MM-DD)' : ''));
       }
     } catch (x) { toast('Could not import: ' + (x.message || 'unreadable file')); }
   };
 
   // ---------- Delete all ----------
-  $('clearBtn').onclick = () => { $('clearConfirm').hidden = false; };
-  $('clearNo').onclick = () => { $('clearConfirm').hidden = true; };
+  $('clearBtn').onclick = () => { $('clearConfirm').hidden = false; $('clearBtn').hidden = true; };
+  $('clearNo').onclick = () => { $('clearConfirm').hidden = true; $('clearBtn').hidden = false; };
   $('clearYes').onclick = () => {
     state = { settings: null, trips: [] };
     try { localStorage.removeItem(KEY); } catch (_) {}
-    $('clearConfirm').hidden = true; fillSettings(); render(); toast('All data deleted');
+    $('clearConfirm').hidden = true; $('clearBtn').hidden = false; editingStatus = false; fillSettings(); render(); toast('All data deleted');
   };
 
   // ---------- Start ----------
