@@ -19,6 +19,7 @@ Everything you enter stays in your own browser on your own device. There is no a
 - Keeps a travel log with destinations, flights and reasons
 - Exports your trips as a CSV file for your application
 - Imports trips from a spreadsheet (a template is provided), and backs up and restores all your data
+- Light and dark themes, and a link to a short feedback form
 
 ## Counting rules
 
@@ -53,6 +54,10 @@ No build step. Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
+
+## Feedback form
+
+Set `FEEDBACK_URL` near the top of `app.js` to the form's public link. The Feedback section appears once it is set. For Google Forms, keep "Limit to 1 response" off so nobody has to sign in.
 
 ## Tests
 

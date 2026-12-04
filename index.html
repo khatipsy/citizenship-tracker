@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Road to Citizenship · Canadian physical presence tracker</title>
 <meta name="description" content="Log your trips outside Canada and see the earliest date you can sign your citizenship application. Everything stays on your device.">
-<meta name="theme-color" content="#F3EDE3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1E1416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EDE3" id="themeColor">
+<script>
+  // Set the colour theme before the page draws, so it never flashes the wrong one
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('citizenship-tracker:theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeColor').setAttribute('content', t === 'dark' ? '#1E1416' : '#F3EDE3');
+  })();
+</script>
 <link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -15,8 +24,13 @@
 <div class="page">
 
   <header class="mast">
-    <a class="mark" href="./">Road to <em>Citizenship</em></a>
-    <span class="label">Physical presence tracker · Canada</span>
+    <div class="mast-id">
+      <a class="mark" href="./">Road to <em>Citizenship</em></a>
+      <span class="label">Physical presence tracker · Canada</span>
+    </div>
+    <div class="view-switch" id="themeSwitch" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-choice="light" aria-pressed="true">Light</button><span aria-hidden="true">/</span><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
   </header>
 
   <p class="aside" id="storageNote" hidden><span class="dot"></span>This browser is not keeping your entries, which can happen in private browsing. Download a backup before you close the page.</p>
@@ -111,6 +125,15 @@
       <span class="confirm" id="clearConfirm" hidden>Remove your dates and every trip from this browser?
         <button type="button" class="text-btn danger" id="clearYes">Delete everything</button>
         <button type="button" class="text-btn" id="clearNo">Keep</button></span>
+    </div>
+  </section>
+
+  <section class="sec" id="feedbackSec" hidden>
+    <div class="sec-head"><span class="label">04</span><h2>Feedback</h2></div>
+    <div class="feedback">
+      <p class="summary">Something confusing, missing or wrong? <em>Tell me. It takes two minutes and shapes what comes next.</em></p>
+      <a class="btn" id="feedbackLink" href="#" target="_blank" rel="noopener">Leave feedback</a>
+      <p class="hint">Opens a short form in a new tab. No sign-in, and nothing from your travel log is shared.</p>
     </div>
   </section>
 
