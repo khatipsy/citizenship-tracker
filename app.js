@@ -81,7 +81,7 @@
         $('subText').textContent = 'until you can apply for Canadian citizenship, on '; $('subText').append(el('span', 'nowrap', fmtLong(r.eligibleStr)), '.');
       } else {
         setHeadline(p.day + ' ' + p.month, String(p.year));
-        $('subText').textContent = 'is the earliest you can apply for Canadian citizenship, '; $('subText').append(el('span', 'nowrap', plural(r.daysLeft, 'day', 'days') + ' from today.'));
+        $('subText').textContent = 'is the earliest you can apply for Canadian citizenship, '; $('subText').append(el('span', 'nowrap', 'in ' + plural(r.daysLeft, 'day', 'days') + '.'));
       }
     } else {
       setHeadline('', 'Not yet in reach.');
