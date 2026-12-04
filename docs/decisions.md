@@ -4,6 +4,14 @@ Short records of why the tool works the way it does. Add a new entry at the top 
 
 ---
 
+## 2026-12-04: Editorial visual direction
+
+**Decision:** Restyle the page in a quiet editorial register: warm paper and ink colours, a soft serif (Fraunces) for headings and figures, a mono face (IBM Plex Mono) for labels, hairline rules instead of cards, and a single orange dot as the only accent. The earliest signing date is the headline, written as a date rather than a countdown number.
+
+**Why:** The first version looked like a generic dashboard, which undercut trust. People use this tool for an official, stressful process, so it should feel calm and considered. Leading with the date answers the main question ("when can I apply?") directly.
+
+**Trade-off:** Bundling three font families adds about 330 KB. Hosting them in the repository keeps the promise that the page makes no outside requests.
+
 ## 2026-12-04: Standalone web page on GitHub Pages
 
 **Decision:** Rebuild the tracker as a plain HTML, CSS and JavaScript page hosted on GitHub Pages, instead of a Claude artifact.

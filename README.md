@@ -2,7 +2,7 @@
 
 A free tracker for people working toward Canadian citizenship. Log your trips outside Canada and see how many days you have counted, and the earliest date you can sign your application.
 
-**Live tool:** https://khatipsy.github.io/citizenship-tracker/ (once GitHub Pages is turned on, see below)
+**Live tool:** https://khatipsy.github.io/citizenship-tracker/
 
 ## Why this exists
 
@@ -38,6 +38,7 @@ Not covered: time on probation, on parole or in prison, time between a refugee c
 |---|---|
 | `index.html` | The page |
 | `styles.css` | The look, including dark mode |
+| `fonts/` | Fraunces, Instrument Sans and IBM Plex Mono, bundled so the page makes no outside requests (SIL Open Font License) |
 | `app.js` | Page behaviour: saving to the browser, the travel log, import and export |
 | `calc.js` | The counting rules on their own. The page and the tests both use this file, so the math lives in one place |
 | `test/calc.test.js` | Known-answer tests for the counting rules |
@@ -106,7 +107,6 @@ Saved in the browser under the key `citizenship-tracker:v1`, and in the same sha
 ## Next steps
 
 - Usability sessions comparing this tool with IRCC's calculator
-- Design and branding pass
 - iPhone app: port `calc.js` to Swift and store trips on the device
 
 ## License
