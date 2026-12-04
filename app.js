@@ -61,9 +61,9 @@
     $('awayNote').hidden = !state.trips.some(t => !t.ret);
     renderStatus();
     if (!s) {
-      $('kicker').textContent = 'Start here'; $('viewSwitch').hidden = true;
+      $('viewSwitch').hidden = true;
       setHeadline('When can you', 'apply?');
-      $('subText').textContent = 'Add the date you became a permanent resident.';
+      $('subText').textContent = 'Start with the date you became a permanent resident.';
       ['sTot', 'sPrd', 'sTr', 'sAbs'].forEach(id => $(id).textContent = '—');
       $('bTr').style.width = '0'; $('bPr').style.width = '0'; $('lTot').textContent = '0';
       $('preNote').hidden = true;
@@ -72,22 +72,18 @@
     const r = compute(s, state.trips, todayStr()), n = r.now;
     $('viewSwitch').hidden = !(r.daysLeft > 0);
     if (r.daysLeft === 0) {
-      $('kicker').textContent = 'Physical presence';
       setHeadline('You can apply', 'today.');
-      $('subText').textContent = 'Confirm with IRCC’s calculator before you submit.';
+      $('subText').textContent = 'You meet the physical presence requirement for Canadian citizenship. Confirm with IRCC’s calculator before you submit.';
     } else if (r.daysLeft != null) {
       const p = dateParts(r.eligibleStr);
       if (HERO === 'days') {
-        $('kicker').textContent = 'Days until you can apply for Canadian citizenship';
         setHeadline(nf(r.daysLeft), r.daysLeft === 1 ? 'day' : 'days');
-        $('subText').textContent = 'Earliest date to apply: '; $('subText').appendChild(el('span', 'nowrap', fmtLong(r.eligibleStr)));
+        $('subText').textContent = 'until you can apply for Canadian citizenship, on '; $('subText').append(el('span', 'nowrap', fmtLong(r.eligibleStr)), '.');
       } else {
-        $('kicker').textContent = 'Earliest date to apply for Canadian citizenship';
         setHeadline(p.day + ' ' + p.month, String(p.year));
-        $('subText').textContent = plural(r.daysLeft, 'day', 'days') + ' from today';
+        $('subText').textContent = 'is the earliest you can apply for Canadian citizenship, '; $('subText').append(el('span', 'nowrap', plural(r.daysLeft, 'day', 'days') + ' from today.'));
       }
     } else {
-      $('kicker').textContent = 'Check your dates';
       setHeadline('', 'Not yet in reach.');
       $('subText').textContent = 'Review your status dates and trips.';
     }

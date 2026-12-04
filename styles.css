@@ -42,9 +42,10 @@ em{font-style:italic;font-weight:300}
 .mark:hover{color:inherit}
 
 /* Lead */
-.lead{padding:72px 0 56px}
+.lead{padding:40px 0 56px}
 .display{margin:18px 0 0;font-size:clamp(52px,10vw,112px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}
-.sub{display:flex;align-items:center;gap:12px;margin:26px 0 0;font-size:18px}
+.sub{display:flex;align-items:baseline;gap:12px;margin:26px 0 0;font-size:19px;line-height:1.45;max-width:560px;text-wrap:pretty}
+.sub .dot{transform:translateY(-2px)}
 .track{display:flex;height:3px;background:var(--rule);margin-top:56px}
 .track span{display:block;height:100%}
 .seg-tr{background:var(--lilac)}
@@ -162,14 +163,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var
 /* Days-first lead (?hero=days): the count is the headline, the date sits below */
 [data-hero="days"] .display{font-size:clamp(112px,24vw,232px);line-height:.82;letter-spacing:-.04em;font-variant-numeric:lining-nums}
 [data-hero="days"] .display em{font-size:.3em;letter-spacing:-.01em;margin-left:.08em}
-[data-hero="days"] .lead .label#kicker{max-width:420px}
 .nowrap{white-space:nowrap}
 
 /* Date / days switch */
-.lead-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-.lead-top .label{margin:0}
+.lead-top{display:flex;justify-content:center;min-height:24px}
 .view-switch{display:inline-flex;align-items:baseline;gap:10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--rule)}
 .view-switch button{background:none;border:none;padding:4px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--soft);border-bottom:1px solid transparent}
 .view-switch button:hover{color:var(--ink)}
 .view-switch button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--marker)}
-.lead .display{margin-top:18px}
+.lead .display{margin-top:40px}
