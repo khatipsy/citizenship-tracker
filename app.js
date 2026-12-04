@@ -3,6 +3,14 @@
 (function () {
   const { compute, absentDays, toN, isDate, NEEDED } = window.CitizenshipCalc;
   const KEY = 'citizenship-tracker:v1';
+  // Which figure leads the page: the date (default) or the days left.
+  // Each person's choice is remembered; ?hero=days or ?hero=date in the address overrides it.
+  const VIEW_KEY = KEY + ':view';
+  let HERO = 'date';
+  try { HERO = localStorage.getItem(VIEW_KEY) === 'days' ? 'days' : 'date'; } catch (_) {}
+  const urlHero = new URLSearchParams(location.search).get('hero');
+  if (urlHero === 'days' || urlHero === 'date') HERO = urlHero;
+  document.documentElement.dataset.hero = HERO;
   const DAY = 86400000;
 
   // ---------- Storage ----------
@@ -53,26 +61,29 @@
     $('awayNote').hidden = !state.trips.some(t => !t.ret);
     renderStatus();
     if (!s) {
-      $('kicker').textContent = 'Start here';
+      $('viewSwitch').hidden = true;
       setHeadline('When can you', 'apply?');
-      $('subText').textContent = 'Add the date you became a permanent resident.';
+      $('subText').textContent = 'Start with the date you became a permanent resident.';
       ['sTot', 'sPrd', 'sTr', 'sAbs'].forEach(id => $(id).textContent = '—');
       $('bTr').style.width = '0'; $('bPr').style.width = '0'; $('lTot').textContent = '0';
       $('preNote').hidden = true;
       renderLog(); return;
     }
     const r = compute(s, state.trips, todayStr()), n = r.now;
+    $('viewSwitch').hidden = !(r.daysLeft > 0);
     if (r.daysLeft === 0) {
-      $('kicker').textContent = 'Physical presence';
-      setHeadline('You can sign', 'today.');
-      $('subText').textContent = 'Confirm with IRCC’s calculator before you submit.';
+      setHeadline('You can apply', 'today.');
+      $('subText').textContent = 'You meet the physical presence requirement for Canadian citizenship. Confirm with IRCC’s calculator before you submit.';
     } else if (r.daysLeft != null) {
       const p = dateParts(r.eligibleStr);
-      $('kicker').textContent = 'Earliest date to sign';
-      setHeadline(p.day + ' ' + p.month, String(p.year));
-      $('subText').textContent = plural(r.daysLeft, 'day', 'days') + ' from today';
+      if (HERO === 'days') {
+        setHeadline(nf(r.daysLeft), r.daysLeft === 1 ? 'day' : 'days');
+        $('subText').textContent = 'until you can apply for Canadian citizenship, on '; $('subText').append(el('span', 'nowrap', fmtLong(r.eligibleStr)), '.');
+      } else {
+        setHeadline(p.day + ' ' + p.month, String(p.year));
+        $('subText').textContent = 'is the earliest you can apply for Canadian citizenship, '; $('subText').append(el('span', 'nowrap', 'in ' + plural(r.daysLeft, 'day', 'days') + '.'));
+      }
     } else {
-      $('kicker').textContent = 'Check your dates';
       setHeadline('', 'Not yet in reach.');
       $('subText').textContent = 'Review your status dates and trips.';
     }
@@ -88,6 +99,20 @@
     $('preNote').hidden = !r.hasTR || state.trips.some(t => t.depart < s.prDate);
     renderLog();
   }
+
+  // ---------- Date / days switch ----------
+  function syncSwitch() {
+    document.documentElement.dataset.hero = HERO;
+    document.querySelectorAll('#viewSwitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === HERO)));
+  }
+  document.querySelectorAll('#viewSwitch button').forEach(b => b.onclick = () => {
+    if (HERO === b.dataset.view) return;
+    HERO = b.dataset.view;
+    try { localStorage.setItem(VIEW_KEY, HERO); } catch (_) {}
+    if (urlHero) history.replaceState(null, '', location.pathname);
+    syncSwitch(); render();
+  });
+  syncSwitch();
 
   // ---------- Status ----------
   let editingStatus = false;
@@ -277,7 +302,8 @@
   $('clearNo').onclick = () => { $('clearConfirm').hidden = true; $('clearBtn').hidden = false; };
   $('clearYes').onclick = () => {
     state = { settings: null, trips: [] };
-    try { localStorage.removeItem(KEY); } catch (_) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(VIEW_KEY); } catch (_) {}
+    HERO = 'date'; syncSwitch();
     $('clearConfirm').hidden = true; $('clearBtn').hidden = false; editingStatus = false; fillSettings(); render(); toast('All data deleted');
   };
 

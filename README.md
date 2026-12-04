@@ -15,7 +15,7 @@ Everything you enter stays in your own browser on your own device. There is no a
 ## What it does
 
 - Counts your days toward the 1,095-day requirement, including the half-day credit for time in Canada before permanent residence
-- Shows the earliest date you can sign, based on the trips you have logged
+- Shows the earliest date you can apply, based on the trips you have logged, as a date or as days left (your choice)
 - Keeps a travel log with destinations, flights and reasons
 - Exports your trips as a CSV file for your application
 - Imports trips from a spreadsheet (a template is provided), and backs up and restores all your data
