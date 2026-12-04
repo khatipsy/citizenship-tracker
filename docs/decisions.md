@@ -4,6 +4,14 @@ Short records of why the tool works the way it does. Add a new entry at the top 
 
 ---
 
+## 2026-12-04: Let people choose date or days as the headline
+
+**Decision:** Add a small Date / Days switch above the headline. Date is the default. Each person's choice is remembered in their browser, and `?hero=days` or `?hero=date` in the address overrides it.
+
+**Why:** Both framings answer a real need. The date is what people plan around and write down. The count shows progress and is more motivating on return visits. A switch lets people pick, and gives a simple usability question to test: which view do people choose, and does it change how often they come back?
+
+**Trade-off:** One more control on the page. It is kept small and only appears once there is a date to show.
+
 ## 2026-12-04: Editorial visual direction
 
 **Decision:** Restyle the page in a quiet editorial register: warm paper and ink colours, a soft serif (Fraunces) for headings and figures, a mono face (IBM Plex Mono) for labels, hairline rules instead of cards, and a single orange dot as the only accent. The earliest signing date is the headline, written as a date rather than a countdown number.

@@ -22,7 +22,12 @@
   <p class="aside" id="storageNote" hidden><span class="dot"></span>This browser is not keeping your entries, which can happen in private browsing. Download a backup before you close the page.</p>
 
   <section class="lead" aria-live="polite">
-    <p class="label" id="kicker">Start here</p>
+    <div class="lead-top">
+      <p class="label" id="kicker">Start here</p>
+      <div class="view-switch" id="viewSwitch" role="group" aria-label="Show the date or the days left" hidden>
+        <button type="button" data-view="date" aria-pressed="true">Date</button><span aria-hidden="true">/</span><button type="button" data-view="days" aria-pressed="false">Days</button>
+      </div>
+    </div>
     <h1 class="display" id="headline">When can you <em>apply?</em></h1>
     <p class="sub"><span class="dot"></span><span id="subText">Add the date you became a permanent resident.</span></p>
 

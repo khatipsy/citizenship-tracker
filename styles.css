@@ -164,3 +164,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var
 [data-hero="days"] .display em{font-size:.3em;letter-spacing:-.01em;margin-left:.08em}
 [data-hero="days"] .lead .label#kicker{max-width:420px}
 .nowrap{white-space:nowrap}
+
+/* Date / days switch */
+.lead-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.lead-top .label{margin:0}
+.view-switch{display:inline-flex;align-items:baseline;gap:10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--rule)}
+.view-switch button{background:none;border:none;padding:4px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--soft);border-bottom:1px solid transparent}
+.view-switch button:hover{color:var(--ink)}
+.view-switch button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--marker)}
+.lead .display{margin-top:18px}

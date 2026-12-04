@@ -3,8 +3,13 @@
 (function () {
   const { compute, absentDays, toN, isDate, NEEDED } = window.CitizenshipCalc;
   const KEY = 'citizenship-tracker:v1';
-  // Which figure leads the page: the date (default) or the days left. Preview with ?hero=days
-  const HERO = new URLSearchParams(location.search).get('hero') === 'days' ? 'days' : 'date';
+  // Which figure leads the page: the date (default) or the days left.
+  // Each person's choice is remembered; ?hero=days or ?hero=date in the address overrides it.
+  const VIEW_KEY = KEY + ':view';
+  let HERO = 'date';
+  try { HERO = localStorage.getItem(VIEW_KEY) === 'days' ? 'days' : 'date'; } catch (_) {}
+  const urlHero = new URLSearchParams(location.search).get('hero');
+  if (urlHero === 'days' || urlHero === 'date') HERO = urlHero;
   document.documentElement.dataset.hero = HERO;
   const DAY = 86400000;
 
@@ -56,7 +61,7 @@
     $('awayNote').hidden = !state.trips.some(t => !t.ret);
     renderStatus();
     if (!s) {
-      $('kicker').textContent = 'Start here';
+      $('kicker').textContent = 'Start here'; $('viewSwitch').hidden = true;
       setHeadline('When can you', 'apply?');
       $('subText').textContent = 'Add the date you became a permanent resident.';
       ['sTot', 'sPrd', 'sTr', 'sAbs'].forEach(id => $(id).textContent = '—');
@@ -65,6 +70,7 @@
       renderLog(); return;
     }
     const r = compute(s, state.trips, todayStr()), n = r.now;
+    $('viewSwitch').hidden = !(r.daysLeft > 0);
     if (r.daysLeft === 0) {
       $('kicker').textContent = 'Physical presence';
       setHeadline('You can apply', 'today.');
@@ -97,6 +103,20 @@
     $('preNote').hidden = !r.hasTR || state.trips.some(t => t.depart < s.prDate);
     renderLog();
   }
+
+  // ---------- Date / days switch ----------
+  function syncSwitch() {
+    document.documentElement.dataset.hero = HERO;
+    document.querySelectorAll('#viewSwitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === HERO)));
+  }
+  document.querySelectorAll('#viewSwitch button').forEach(b => b.onclick = () => {
+    if (HERO === b.dataset.view) return;
+    HERO = b.dataset.view;
+    try { localStorage.setItem(VIEW_KEY, HERO); } catch (_) {}
+    if (urlHero) history.replaceState(null, '', location.pathname);
+    syncSwitch(); render();
+  });
+  syncSwitch();
 
   // ---------- Status ----------
   let editingStatus = false;
@@ -286,7 +306,8 @@
   $('clearNo').onclick = () => { $('clearConfirm').hidden = true; $('clearBtn').hidden = false; };
   $('clearYes').onclick = () => {
     state = { settings: null, trips: [] };
-    try { localStorage.removeItem(KEY); } catch (_) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(VIEW_KEY); } catch (_) {}
+    HERO = 'date'; syncSwitch();
     $('clearConfirm').hidden = true; $('clearBtn').hidden = false; editingStatus = false; fillSettings(); render(); toast('All data deleted');
   };
 
