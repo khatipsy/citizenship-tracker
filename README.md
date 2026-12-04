@@ -25,8 +25,8 @@ Always confirm with IRCC's official physical presence calculator before applying
 
 | Field | Example | Meaning |
 |---|---|---|
-| `trStart` | `2021-06-24` | First entry to Canada with temporary status |
-| `prDate` | `2026-08-15` | Date of becoming a permanent resident |
+| `trStart` | `2020-03-02` | First entry to Canada with temporary status |
+| `prDate` | `2023-05-10` | Date of becoming a permanent resident |
 
 `trips/<id>`
 
@@ -34,7 +34,7 @@ Always confirm with IRCC's official physical presence calculator before applying
 |---|---|
 | `depart` | Date left Canada (YYYY-MM-DD) |
 | `ret` | Date returned to Canada; empty while still away |
-| `destination` | City, country |
+| `destination` | City, country (e.g. `Lisbon, Portugal`) |
 | `flightOut`, `flightBack` | Flight numbers |
 | `reason` | Vacation, Visiting family, Business, Studies, Medical, Other |
 | `notes` | Free text |
@@ -44,9 +44,12 @@ Always confirm with IRCC's official physical presence calculator before applying
 ```sh
 node -e '
 const { compute } = require("./calc.js");
-const r = compute({ trStart: "2021-06-24", prDate: "2026-08-15" },
-                  [{ depart: "2026-09-18", ret: "2026-10-18" }], "2026-10-19");
-console.log(r.eligibleStr, r.daysLeft); // 2028-09-12 694
+// Fictional example data
+const r = compute({ trStart: "2020-03-02", prDate: "2023-05-10" },
+                  [{ depart: "2023-07-14", ret: "2023-07-28", destination: "Lisbon, Portugal" },
+                   { depart: "2024-12-20", ret: "2025-01-05", destination: "Berlin, Germany" }],
+                  "2025-02-01");
+console.log(r.eligibleStr, r.daysLeft); // 2025-06-06 125
 '
 ```
 
