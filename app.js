@@ -3,6 +3,9 @@
 (function () {
   const { compute, absentDays, toN, isDate, NEEDED } = window.CitizenshipCalc;
   const KEY = 'citizenship-tracker:v1';
+  // Which figure leads the page: the date (default) or the days left. Preview with ?hero=days
+  const HERO = new URLSearchParams(location.search).get('hero') === 'days' ? 'days' : 'date';
+  document.documentElement.dataset.hero = HERO;
   const DAY = 86400000;
 
   // ---------- Storage ----------
@@ -64,13 +67,19 @@
     const r = compute(s, state.trips, todayStr()), n = r.now;
     if (r.daysLeft === 0) {
       $('kicker').textContent = 'Physical presence';
-      setHeadline('You can sign', 'today.');
+      setHeadline('You can apply', 'today.');
       $('subText').textContent = 'Confirm with IRCC’s calculator before you submit.';
     } else if (r.daysLeft != null) {
       const p = dateParts(r.eligibleStr);
-      $('kicker').textContent = 'Earliest date to sign';
-      setHeadline(p.day + ' ' + p.month, String(p.year));
-      $('subText').textContent = plural(r.daysLeft, 'day', 'days') + ' from today';
+      if (HERO === 'days') {
+        $('kicker').textContent = 'Days until you can apply for Canadian citizenship';
+        setHeadline(nf(r.daysLeft), r.daysLeft === 1 ? 'day' : 'days');
+        $('subText').textContent = 'Earliest date to apply: '; $('subText').appendChild(el('span', 'nowrap', fmtLong(r.eligibleStr)));
+      } else {
+        $('kicker').textContent = 'Earliest date to apply for Canadian citizenship';
+        setHeadline(p.day + ' ' + p.month, String(p.year));
+        $('subText').textContent = plural(r.daysLeft, 'day', 'days') + ' from today';
+      }
     } else {
       $('kicker').textContent = 'Check your dates';
       setHeadline('', 'Not yet in reach.');

@@ -158,3 +158,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var
   .btn,.text-btn,.danger-zone,.form,.toast{display:none !important}
   body{background:#fff}
 }
+
+/* Days-first lead (?hero=days): the count is the headline, the date sits below */
+[data-hero="days"] .display{font-size:clamp(112px,24vw,232px);line-height:.82;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+[data-hero="days"] .display em{font-size:.3em;letter-spacing:-.01em;margin-left:.08em}
+[data-hero="days"] .lead .label#kicker{max-width:420px}
+.nowrap{white-space:nowrap}
