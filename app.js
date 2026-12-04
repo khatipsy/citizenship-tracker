@@ -100,6 +100,25 @@
     renderLog();
   }
 
+  // ---------- Light / dark switch ----------
+  const THEME_KEY = 'citizenship-tracker:theme'; // must match the script in index.html
+  function syncTheme() {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('#themeSwitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === t)));
+    const m = document.getElementById('themeColor'); if (m) m.setAttribute('content', t === 'dark' ? '#1E1416' : '#F3EDE3');
+  }
+  document.querySelectorAll('#themeSwitch button').forEach(b => b.onclick = () => {
+    document.documentElement.setAttribute('data-theme', b.dataset.themeChoice);
+    try { localStorage.setItem(THEME_KEY, b.dataset.themeChoice); } catch (_) {}
+    syncTheme();
+  });
+  syncTheme();
+
+  // ---------- Feedback ----------
+  // Paste the public link to the feedback form here. The section stays hidden while this is empty.
+  const FEEDBACK_URL = '';
+  if (/^https:\/\//.test(FEEDBACK_URL)) { $('feedbackLink').href = FEEDBACK_URL; $('feedbackSec').hidden = false; }
+
   // ---------- Date / days switch ----------
   function syncSwitch() {
     document.documentElement.dataset.hero = HERO;
