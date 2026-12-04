@@ -180,3 +180,4 @@ input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var
 .lead .track{margin-top:64px}
 .lead .sub{max-width:700px;text-wrap:balance}
 @media (max-width:560px){.lead .sub{font-size:17px}}
+@media (min-width:561px){.lead .sub{font-size:23px;line-height:1.4;max-width:560px;margin-top:30px}}
