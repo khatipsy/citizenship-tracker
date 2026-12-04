@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.backup.json
+citizenship-tracker-backup-*.json
+citizenship-travel-history-*.csv

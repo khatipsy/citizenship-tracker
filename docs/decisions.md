@@ -1,0 +1,41 @@
+# Decision log
+
+Short records of why the tool works the way it does. Add a new entry at the top whenever a choice is made that someone might later question. Each entry: the date, the decision, why, and what was given up.
+
+---
+
+## 2026-12-04: Standalone web page on GitHub Pages
+
+**Decision:** Rebuild the tracker as a plain HTML, CSS and JavaScript page hosted on GitHub Pages, instead of a Claude artifact.
+
+**Why:** The goal is a tool anyone can open from a link, with no account and no install. GitHub Pages is free, needs no build step, and the public URL sits next to the source code, which helps the portfolio.
+
+**Trade-off:** No syncing between devices. People move data with a backup file.
+
+## 2026-12-04: Data stays in the browser
+
+**Decision:** Store everything in the browser's local storage. No server, no account, no analytics. System fonts instead of a web font service, so the page makes no outside requests.
+
+**Why:** Travel history and immigration dates are sensitive. Keeping them on the person's device removes the need to trust a server, and makes the privacy promise simple to state and true.
+
+**Trade-off:** Clearing browser data erases entries. Mitigated with a visible privacy note, a backup download, and a warning when the browser blocks storage.
+
+## 2026-12-04: Spreadsheet import with a template
+
+**Decision:** Accept CSV files with flexible column names, and offer a template to download.
+
+**Why:** Many people already track trips in Excel or Google Sheets. Asking them to retype years of travel would be a barrier to switching.
+
+**Trade-off:** Dates must be in YYYY-MM-DD format. Rows with other formats are skipped and counted in a message, rather than guessed.
+
+## 2026-12-04: Pre-PR time is optional
+
+**Decision:** Only the PR date is required. The question about time in Canada before PR is a checkbox.
+
+**Why:** Some people land in Canada as permanent residents and never had temporary status. The earlier version forced everyone to enter a first-entry date.
+
+## 2026-12-04: One copy of the counting rules, with tests
+
+**Decision:** Keep the calculation in `calc.js` only, used by both the page and the tests. Add known-answer tests worked out by hand.
+
+**Why:** An earlier version had two copies of the math, which could drift apart. A wrong date could lead someone to apply too early, so the rules need to be checked every time they change.
