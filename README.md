@@ -39,7 +39,7 @@ Not covered: time on probation, on parole or in prison, time between a refugee c
 |---|---|
 | `index.html` | The page |
 | `styles.css` | The look, including dark mode |
-| `fonts/` | Fraunces, Instrument Sans and IBM Plex Mono, bundled so the page makes no outside requests (SIL Open Font License) |
+| `fonts/` | Inter Tight and IBM Plex Mono, bundled so the page makes no outside requests (SIL Open Font License) |
 | `app.js` | Page behaviour: saving to the browser, the travel log, import and export |
 | `calc.js` | The counting rules on their own. The page and the tests both use this file, so the math lives in one place |
 | `test/calc.test.js` | Known-answer tests for the counting rules |
