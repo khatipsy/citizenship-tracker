@@ -4,6 +4,20 @@ Short records of why the tool works the way it does. Add a new entry at the top 
 
 ---
 
+## 2026-12-04: Light / Dark switch
+
+**Decision:** Add a Light / Dark switch at the top right. Until someone chooses, the page follows the device setting. A choice is remembered in the browser.
+
+**Why:** Testers on phones in dark mode saw a different page from the screenshots and assumed the colours were wrong. A visible switch makes both versions discoverable and lets people pick.
+
+## 2026-12-04: Feedback through an outside form
+
+**Decision:** Add a Feedback section that links to a short form (Google Forms or Tally) in a new tab, with no sign-in. The section stays hidden until the form link is set in `app.js`.
+
+**Why:** The tool has no server, so feedback has to go somewhere else. A form gives structured answers in a spreadsheet, which also feeds the research notes. Linking out, rather than embedding the form, keeps the promise that the page itself makes no outside requests.
+
+**Trade-off:** People leave the page to give feedback, which may lower response rates.
+
 ## 2026-12-04: Let people choose date or days as the headline
 
 **Decision:** Add a small Date / Days switch above the headline. Date is the default. Each person's choice is remembered in their browser, and `?hero=days` or `?hero=date` in the address overrides it.
