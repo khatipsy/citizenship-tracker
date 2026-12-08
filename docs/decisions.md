@@ -4,6 +4,14 @@ Short records of why the tool works the way it does. Add a new entry at the top 
 
 ---
 
+## 2026-12-08: Inter Tight and a maple red accent
+
+**Decision:** Replace Fraunces (headings) and Instrument Sans (body) with one family, Inter Tight, keeping IBM Plex Mono for labels. Use a single maple red accent for the year or day count, the progress line and active controls. Make the progress line thicker (5 px).
+
+**Why:** Six fonts were compared in the real page layout. A plain sans read faster and suited a practical tool better than a soft serif, and Inter Tight has clear, even numbers. Five colour options were compared: ink only, maple red, evergreen, green and red for days done and left, and blue and orange. Maple red ties the tool to Canada with one colour. The red and green split was dropped because about 1 in 12 men cannot tell the two apart, and a red count can read as a warning on a stressful task.
+
+**Trade-off:** Red is also the colour for delete actions, so those rely on their wording and position as well as colour. The tool avoids Canada.ca's own fonts so it is not mistaken for a government page.
+
 ## 2026-12-04: Light / Dark switch
 
 **Decision:** Add a Light / Dark switch at the top right. Until someone chooses, the page follows the device setting. A choice is remembered in the browser.
